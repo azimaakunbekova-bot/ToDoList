@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:todolist_flut/home/home_settings.dart';
 import '../add/add_page.dart';
 
 class HomePage extends StatefulWidget {
@@ -15,16 +16,12 @@ class _HomePageState extends State<HomePage> {
   Future<void> addTask() async {
     final newTask = await Navigator.push<String>(
       context,
-      MaterialPageRoute(
-        builder: (context) => const AddPage(),
-      ),
+      MaterialPageRoute(builder: (context) => const AddPage()),
     );
 
     if (newTask != null && newTask.trim().isNotEmpty) {
       setState(() {
-        completedTasks = completedTasks
-            .map((index) => index + 1)
-            .toSet();
+        completedTasks = completedTasks.map((index) => index + 1).toSet();
 
         tasks.insert(0, newTask.trim());
       });
@@ -41,7 +38,12 @@ class _HomePageState extends State<HomePage> {
         ),
         actions: [
           IconButton(
-            onPressed: () {},
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => SettingsPage()),
+              );
+            },
             icon: const Icon(Icons.settings_outlined),
           ),
         ],
@@ -54,18 +56,13 @@ class _HomePageState extends State<HomePage> {
           children: [
             const Text(
               'Прогресс',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
 
             const SizedBox(height: 15),
 
             LinearProgressIndicator(
-              value: tasks.isEmpty
-                  ? 0
-                  : completedTasks.length / tasks.length,
+              value: tasks.isEmpty ? 0 : completedTasks.length / tasks.length,
               minHeight: 8,
               borderRadius: BorderRadius.circular(10),
               color: Colors.blue,
@@ -76,10 +73,7 @@ class _HomePageState extends State<HomePage> {
 
             const Text(
               'Список задач',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
 
             const SizedBox(height: 10),
@@ -103,10 +97,9 @@ class _HomePageState extends State<HomePage> {
                             title: Text(
                               tasks[index],
                               style: TextStyle(
-                                decoration:
-                                    completedTasks.contains(index)
-                                        ? TextDecoration.lineThrough
-                                        : TextDecoration.none,
+                                decoration: completedTasks.contains(index)
+                                    ? TextDecoration.lineThrough
+                                    : TextDecoration.none,
                               ),
                             ),
                             onChanged: (value) {
