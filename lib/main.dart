@@ -1,23 +1,30 @@
 import 'package:flutter/material.dart';
-import 'home/home_page.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:todolist_flut/home/home_cubit.dart';
+import 'package:todolist_flut/home/home_state.dart';
+import 'package:todolist_flut/home/home_page.dart';
+
 void main() {
-  runApp(const TodoApp());
+  runApp(const MyApp());
 }
 
-class TodoApp extends StatelessWidget {
-  const TodoApp({super.key});
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      title: 'Мои задачи',
-      theme: ThemeData(
-        useMaterial3: true,
-        scaffoldBackgroundColor: const Color(0xFFF7FAFD),
-        colorSchemeSeed: const Color(0xFF168FE5),
+    return BlocProvider(
+      create: (_) => HomeCubit(),
+      child: BlocBuilder<HomeCubit, HomeState>(
+        builder: (context, state) {
+          return MaterialApp(
+            debugShowCheckedModeBanner: false,
+            title: 'Мои задачи',
+            theme: state.isDarkTheme ? ThemeData.dark() : ThemeData.light(),
+            home: const HomePage(),
+          );
+        },
       ),
-      home: const HomePage(),
     );
   }
 }
