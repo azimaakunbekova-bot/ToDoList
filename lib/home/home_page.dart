@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:todolist_flut/add/add_page.dart';
-import 'package:todolist_flut/home/home_cubit.dart';
-import 'package:todolist_flut/home/home_setting.dart';
-import 'package:todolist_flut/home/home_state.dart';
+import '/add/add_page.dart';
+import '/details/details_page.dart';
+import '/home/home_cubit.dart';
+import '/home/home_setting.dart';
+import '/home/home_state.dart';
+import '/database/todo.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
@@ -37,6 +39,27 @@ class HomePage extends StatelessWidget {
       ),
     );
   }
+
+  Future<void> _openDetailsPage(
+  BuildContext context, {
+  required Todo todo,
+}) async {
+  final cubit = context.read<HomeCubit>();
+  final changed = await Navigator.push<bool>(
+    context,
+    MaterialPageRoute(
+      builder: (_) => BlocProvider.value(
+        value: cubit,
+        child: TodoDetailsPage(todo: todo),
+      ),
+    ),
+  );
+
+  if (changed == true && context.mounted) {
+    
+    cubit.selectDate(cubit.state.selectedDate);
+  }
+}
 
   @override
   Widget build(BuildContext context) {
@@ -207,13 +230,28 @@ class HomePage extends StatelessWidget {
                               child: CheckboxListTile(
                                 value: isDone,
                                 activeColor: Colors.blue,
-                                title: Text(
-                                  tasks[index],
-                                  style: TextStyle(
-                                    color: textColor,
-                                    decoration: isDone
-                                        ? TextDecoration.lineThrough
-                                        : TextDecoration.none,
+                                title: InkWell(
+                                  onTap: () => _openDetailsPage(
+                                    context,
+                                    todo: Todo(
+                                      id: index, 
+                                      title: tasks[index], 
+                                      isDone: isDone, 
+                                      deadline: state.selectedDate.toIso8601String().split('T').first, 
+                                      createdAt:''),
+                                    
+                                  ),
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(vertical: 4),
+                                    child: Text(
+                                      tasks[index],
+                                      style: TextStyle(
+                                        color: textColor,
+                                        decoration: isDone
+                                            ? TextDecoration.lineThrough
+                                            : TextDecoration.none,
+                                      ),
+                                    ),
                                   ),
                                 ),
                                 onChanged: (value) => context

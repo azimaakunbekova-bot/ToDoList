@@ -1,22 +1,31 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:hive_flutter/hive_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:todolist_flut/home/home_cubit.dart';
 import 'package:todolist_flut/home/home_page.dart';
 import 'const.dart';
 import 'onboarding/onboarding_page.dart';
+import 'database/database.dart';
+
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  await Hive.initFlutter();
+  await Hive.openBox('todoBox');
 
   final prefs = await SharedPreferences.getInstance();
   final bool isOnboardingViewed = prefs.getBool(onboardingKey) ?? false;
 
   runApp(
-    BlocProvider(
-      create: (_) => HomeCubit(),
-      child: MyApp(
-        isOnboardingViewed: isOnboardingViewed,
+    RepositoryProvider(
+      create: (_) => AppDatabase(),
+      child: BlocProvider(
+        create: (_) => HomeCubit(),
+        child: MyApp(isOnboardingViewed:isOnboardingViewed)
+
+  
       ),
     ),
   );
