@@ -4,6 +4,12 @@ import 'package:todolist_flut/add/add_state.dart';
 class AddCubit extends Cubit<AddState> {
   AddCubit() : super(const AddState());
 
+  void changeTaskName (String name){
+    emit(state.copyWith(taskName: name));
+  }
+
+  String get taskName => state.taskName;
+
   void addTodo(String text) {
     final trimmed = text.trim();
     if (trimmed.isEmpty) {
