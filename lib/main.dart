@@ -22,13 +22,19 @@ void main() async {
     RepositoryProvider(
       create: (_) => AppDatabase(),
       child: BlocProvider(
-        create: (_) => HomeCubit(),
-        child: MyApp(isOnboardingViewed:isOnboardingViewed)
+  create: (context) => HomeCubit(
+    database: context.read<AppDatabase>(),
+  ),
+  child: MyApp(
+    isOnboardingViewed: isOnboardingViewed,
+  ),
+),
+
 
   
       ),
-    ),
-  );
+    );
+  
 }
 
 class MyApp extends StatelessWidget {

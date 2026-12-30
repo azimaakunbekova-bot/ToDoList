@@ -1,4 +1,3 @@
-enum TodoDetailsStatus { initial, loading, success, failure }
 
 class TodoDetailsState {
   final TodoDetailsStatus status;
@@ -22,4 +21,11 @@ class TodoDetailsState {
       errorMessage: errorMessage,
     );
   }
+}
+
+enum TodoDetailsStatus {
+  initial,
+  loading,
+  success,
+  failure,
 }

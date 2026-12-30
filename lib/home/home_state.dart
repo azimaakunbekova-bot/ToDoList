@@ -1,5 +1,8 @@
+
+import 'package:todolist_flut/database/todo.dart';
+
 class HomeState {
-  final Map<DateTime, List<String>> tasksByDate;
+  final Map<DateTime, List<Todo>> tasksByDate;
   final Map<DateTime, Set<int>> completedByDate;
   final DateTime selectedDate;
   final bool isDarkTheme;
@@ -14,14 +17,14 @@ class HomeState {
   static DateTime normalizeDate(DateTime date) =>
       DateTime(date.year, date.month, date.day);
 
-  List<String> get currentTasks =>
+  List<Todo> get currentTasks =>
       tasksByDate[normalizeDate(selectedDate)] ?? const [];
 
   Set<int> get currentCompleted =>
       completedByDate[normalizeDate(selectedDate)] ?? const {};
 
   HomeState copyWith({
-    Map<DateTime, List<String>>? tasksByDate,
+    Map<DateTime, List<Todo>>? tasksByDate,
     Map<DateTime, Set<int>>? completedByDate,
     DateTime? selectedDate,
     bool? isDarkTheme,

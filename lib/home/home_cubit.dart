@@ -1,11 +1,13 @@
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:todolist_flut/database/database.dart';
+import 'package:todolist_flut/database/todo.dart';
 import 'package:todolist_flut/home/home_state.dart';
 
 class HomeCubit extends Cubit<HomeState> {
-  final AppDatabase? database;
+  final AppDatabase database;
 
-  HomeCubit({this.database})
+  HomeCubit({required this.database})
       : super(
           HomeState(
             tasksByDate: const {},
@@ -13,7 +15,39 @@ class HomeCubit extends Cubit<HomeState> {
             selectedDate: HomeState.normalizeDate(DateTime.now()),
             isDarkTheme: false,
           ),
-        );
+        ) {
+    loadTasks();
+  }
+
+  void loadTasks() {
+    final todos = database.getTodoList();
+
+    final Map<DateTime, List<Todo>> tasks = {};
+    final Map<DateTime, Set<int>> completed = {};
+
+    for (final todo in todos) {
+      final date = DateTime.tryParse(todo.deadline);
+
+      if (date == null) continue;
+
+      final day = HomeState.normalizeDate(date);
+
+      tasks.putIfAbsent(day, () => []);
+      tasks[day]!.add(todo);
+
+      if (todo.isDone) {
+        completed.putIfAbsent(day, () => {});
+        completed[day]!.add(tasks[day]!.length - 1);
+      }
+    }
+
+    emit(
+      state.copyWith(
+        tasksByDate: tasks,
+        completedByDate: completed,
+      ),
+    );
+  }
 
   void changeTheme() {
     emit(state.copyWith(isDarkTheme: !state.isDarkTheme));
@@ -24,44 +58,50 @@ class HomeCubit extends Cubit<HomeState> {
   }
 
   void addTodo(String text) {
-    final trimmed = text.trim();
-    if (trimmed.isEmpty) return;
+    final title = text.trim();
+    if (title.length < 3) return;
 
-    final day = HomeState.normalizeDate(state.selectedDate);
-    final updatedTasks = Map<DateTime, List<String>>.from(state.tasksByDate);
-    final updatedCompleted =
-        Map<DateTime, Set<int>>.from(state.completedByDate);
+    final date = HomeState.normalizeDate(state.selectedDate);
 
-    final dayTasks = List<String>.from(updatedTasks[day] ?? const []);
-    final dayCompleted =
-        (updatedCompleted[day] ?? const <int>{}).map((i) => i + 1).toSet();
-
-    dayTasks.insert(0, trimmed);
-    updatedTasks[day] = dayTasks;
-    updatedCompleted[day] = dayCompleted;
-
-    emit(
-      state.copyWith(
-        tasksByDate: updatedTasks,
-        completedByDate: updatedCompleted,
-      ),
+    final todo = Todo(
+      id: DateTime.now().microsecondsSinceEpoch,
+      title: title,
+      isDone: false,
+      deadline: date.toIso8601String().split('T').first,
+      createdAt: DateTime.now().toIso8601String(),
     );
+
+    database.addTodo(todo);
+    loadTasks();
   }
 
   void toggleTaskCompleted(int index, bool? value) {
-    final day = HomeState.normalizeDate(state.selectedDate);
-    final updatedCompleted =
-        Map<DateTime, Set<int>>.from(state.completedByDate);
-    final dayCompleted = Set<int>.from(updatedCompleted[day] ?? const <int>{});
+    final tasks = List<Todo>.from(state.currentTasks);
 
-    if (value == true) {
-      dayCompleted.add(index);
-    } else {
-      dayCompleted.remove(index);
-    }
+    if (index < 0 || index >= tasks.length) return;
 
-    updatedCompleted[day] = dayCompleted;
-    emit(state.copyWith(completedByDate: updatedCompleted));
+    final todo = tasks[index];
+
+    final updatedTodo = Todo(
+      id: todo.id,
+      title: todo.title,
+      isDone: value == true,
+      deadline: todo.deadline,
+      createdAt: todo.createdAt,
+    );
+
+    database.updateTodo(updatedTodo);
+    loadTasks();
+  }
+
+  void updateTodo(Todo todo) {
+    database.updateTodo(todo);
+    loadTasks();
+  }
+
+  void deleteTodo(int id) {
+    database.deleteTodo(id);
+    loadTasks();
   }
 
   void updateTaskAt({
@@ -69,48 +109,33 @@ class HomeCubit extends Cubit<HomeState> {
     required int index,
     required String newTitle,
   }) {
-    final trimmed = newTitle.trim();
-    if (trimmed.isEmpty) return;
+    final tasks = state.currentTasks;
 
-    final day = HomeState.normalizeDate(date);
-    final updatedTasks = Map<DateTime, List<String>>.from(state.tasksByDate);
-    final dayTasks = List<String>.from(updatedTasks[day] ?? const []);
-    if (index < 0 || index >= dayTasks.length) return;
+    if (index < 0 || index >= tasks.length) return;
 
-    dayTasks[index] = trimmed;
-    updatedTasks[day] = dayTasks;
+    final todo = tasks[index];
 
-    emit(state.copyWith(tasksByDate: updatedTasks));
+    updateTodo(
+      Todo(
+        id: todo.id,
+        title: newTitle.trim(),
+        isDone: todo.isDone,
+        deadline: todo.deadline,
+        createdAt: todo.createdAt,
+      ),
+    );
   }
 
   void deleteTaskAt({
     required DateTime date,
     required int index,
   }) {
-    final day = HomeState.normalizeDate(date);
-    final updatedTasks = Map<DateTime, List<String>>.from(state.tasksByDate);
-    final updatedCompleted =
-        Map<DateTime, Set<int>>.from(state.completedByDate);
+    final tasks = state.tasksByDate[
+            HomeState.normalizeDate(date)] ??
+        [];
 
-    final dayTasks = List<String>.from(updatedTasks[day] ?? const []);
-    if (index < 0 || index >= dayTasks.length) return;
+    if (index < 0 || index >= tasks.length) return;
 
-    dayTasks.removeAt(index);
-    updatedTasks[day] = dayTasks;
-
-    final oldCompleted = updatedCompleted[day] ?? const <int>{};
-    final newCompleted = <int>{};
-    for (final i in oldCompleted) {
-      if (i < index) newCompleted.add(i);
-      if (i > index) newCompleted.add(i - 1);
-    }
-    updatedCompleted[day] = newCompleted;
-
-    emit(
-      state.copyWith(
-        tasksByDate: updatedTasks,
-        completedByDate: updatedCompleted,
-      ),
-    );
+    deleteTodo(tasks[index].id);
   }
 }

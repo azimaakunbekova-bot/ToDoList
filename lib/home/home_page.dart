@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '/add/add_page.dart';
+import 'package:todolist_flut/add/add_page.dart';
 import '/details/details_page.dart';
 import '/home/home_cubit.dart';
 import '/home/home_setting.dart';
@@ -34,7 +34,7 @@ class HomePage extends StatelessWidget {
       MaterialPageRoute(
         builder: (_) => BlocProvider.value(
           value: cubit,
-          child: const AddPage(),
+          child:  AddPage(),
         ),
       ),
     );
@@ -224,7 +224,7 @@ class HomePage extends StatelessWidget {
                       : ListView.builder(
                           itemCount: tasks.length,
                           itemBuilder: (context, index) {
-                            final isDone = completed.contains(index);
+                            final isDone = tasks[index].isDone;
                             return Card(
                               color: cardColor,
                               child: CheckboxListTile(
@@ -233,18 +233,14 @@ class HomePage extends StatelessWidget {
                                 title: InkWell(
                                   onTap: () => _openDetailsPage(
                                     context,
-                                    todo: Todo(
-                                      id: index, 
-                                      title: tasks[index], 
-                                      isDone: isDone, 
-                                      deadline: state.selectedDate.toIso8601String().split('T').first, 
-                                      createdAt:''),
+                                    todo: tasks[index],
+                                   
                                     
                                   ),
                                   child: Padding(
                                     padding: const EdgeInsets.symmetric(vertical: 4),
                                     child: Text(
-                                      tasks[index],
+                                      tasks[index].title,
                                       style: TextStyle(
                                         color: textColor,
                                         decoration: isDone

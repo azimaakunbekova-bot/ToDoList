@@ -64,23 +64,32 @@ class _AddPageState extends State<AddPage> {
     );
   }
 
-  Future<void> _onSaveTap(BuildContext pageContext) async {
-    final title = _textEditingController.text.trim();
-    final homeCubit = context.read<HomeCubit>();
-    final messenger = ScaffoldMessenger.of(context);
+ 
+Future<void> _onSaveTap(BuildContext pageContext) async {
+  final title = _textEditingController.text.trim();
 
-    pageContext.read<AddCubit>().addTodo(title);
+  pageContext.read<AddCubit>().addTodo(title);
 
-    if (title.length >= 3) {
-      homeCubit.addTodo(title);
-      await Future.delayed(const Duration(milliseconds: 500));
-      if (!mounted) return;
-      messenger.showSnackBar(
-        _buildSnackBar('Задача успешно сохранена!', isSuccess: true),
-      );
-      Navigator.pop(context, title);
-    }
+  if (title.length >= 3) {
+    context.read<HomeCubit>().addTodo(title);
+
+    await Future.delayed(
+      const Duration(milliseconds: 300),
+    );
+
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      _buildSnackBar(
+        'Задача успешно сохранена!',
+        isSuccess: true,
+      ),
+    );
+
+    Navigator.pop(context, title);
   }
+}
+
 
   @override
   Widget build(BuildContext context) {

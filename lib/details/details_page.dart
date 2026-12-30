@@ -6,6 +6,8 @@ import 'package:todolist_flut/home/home_cubit.dart';
 import 'details_cubit.dart';
 import 'details_state.dart';
 
+
+
 class TodoDetailsPage extends StatefulWidget {
   final Todo todo;
 
@@ -58,17 +60,9 @@ class _TodoDetailsPageState extends State<TodoDetailsPage> {
       create: (_) => TodoDetailsCubit(db),
       child: BlocConsumer<TodoDetailsCubit, TodoDetailsState>(
         listener: (context, state) {
-          if (state.status == TodoDetailsStatus.success) {
-            final day = DateTime.tryParse(_deadline) ?? DateTime.now();
-            if (state.isDeleted) {
-              homeCubit.deleteTaskAt(date: day, index: widget.todo.id);
-            } else {
-              homeCubit.updateTaskAt(
-                date: day,
-                index: widget.todo.id,
-                newTitle: _titleController.text,
-              );
-            }
+        
+          if (state.status == TodoDetailsStatus.success){
+            homeCubit.loadTasks();
             Navigator.of(context).pop(true);
           } else if (state.status == TodoDetailsStatus.failure &&
               state.errorMessage != null) {
